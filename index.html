@@ -72,7 +72,7 @@ const deckSel = () => `<select onchange="S.cur=this.value;save();draw()">${decks
 
 /* Ara */
 const vSearch = () => `
-  <div class="row"><input id="q" value="${esc(q)}" placeholder="Kelime, kanji veya İngilizce ara" onkeydown="if(event.key==='Enter')search()">
+  <div class="row"><input id="q" value="${esc(q)}" placeholder="Kelime, kanji veya İngilizce ara" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)search()">
   <button class="p s" onclick="search()">Ara</button></div>
   <p>Eklenecek deste: ${deckSel()}</p><div id="out"></div>`;
 async function search() {
@@ -91,6 +91,7 @@ function showRes() {
     const has = cards().some(c => c.k === k && c.r === (j.reading || ''));
     return `<div class="c rs" onclick="openPop(${i})"><div><span class="k">${esc(k)}</span> <span class="r">${esc(j.reading || '')}</span><br><small>${esc(senses(w).slice(0, 2).map(sd).join(' · '))}</small></div><b>${has ? '✓' : '+'}</b></div>`;
   }).join('') : (q ? 'Sonuç bulunamadı.' : '');
+  if (q && res.length) o.insertAdjacentHTML('afterbegin', `<p class="muted">“${esc(q)}” için ${res.length} sonuç</p>`);
 }
 
 /* Ekleme penceresi */
