@@ -172,7 +172,8 @@ const vDecks = () => `
     <button onclick="cards().splice(${i},1);save();draw()">Kartı sil</button>
   </details>`).join('') : '<p class="muted">Bu deste boş. Ara sekmesinden kelime ekle.</p>'}
   <div class="c" style="margin-top:16px"><b>Yedek</b><br>
-    <small>Kartların ve notların bu tarayıcıda saklanır. Düzenli yedek al, cihaz değiştirirken de buradan taşıyabilirsin.</small>
+    <small>Kartların ve notların bu tarayıcıda saklanır. Düzenli yedek al, cihaz değiştirirken de buradan taşıyabilirsin.</small><br>
+    <small>Son yedek: ${S.lb ? new Date(S.lb).toLocaleDateString('tr-TR') : 'hiç alınmadı'}</small>
     <div class="row" style="margin-top:8px"><button onclick="exportData()">Yedeği indir</button>
     <button onclick="document.getElementById('imp').click()">Yedekten yükle</button></div>
     <input id="imp" type="file" accept=".json,application/json" hidden onchange="importData(this)"></div>`;
@@ -233,6 +234,7 @@ function delNote() {
 
 /* Yedek */
 function exportData() {
+  S.lb = Date.now(); save();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
   a.download = 'nihongo-yedek-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -255,6 +257,7 @@ function importData(inp) {
   inp.value = '';
 }
 
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
 draw();
 </script>
 </body>
