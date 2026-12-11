@@ -72,16 +72,21 @@ const deckSel = () => `<select onchange="S.cur=this.value;save();draw()">${decks
 
 /* Ara */
 const vSearch = () => `
-  <div class="row"><input id="q" value="${esc(q)}" placeholder="Kelime, kanji veya İngilizce ara" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)search()">
+  <div class="row"><input id="q" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(q)}" placeholder="Kelime, kanji veya İngilizce ara" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)search()">
   <button class="p s" onclick="search()">Ara</button></div>
   <p>Eklenecek deste: ${deckSel()}</p><div id="out"></div>`;
 async function search() {
-  q = $('#q').value.trim(); if (!q) return;
+  q = $('#q').value.trim();
+  if (/^[\x20-\x7e]*$/.test(q)) q = q.toLowerCase(); if (!q) return;
   $('#out').textContent = 'Aranıyor…';
   try {
-    const d = await (await fetch('/api/search?q=' + encodeURIComponent(q))).json();
-    if (d.error) { res = []; $('#out').textContent = 'Sözlük hatası: ' + d.error + (d.status ? ' (HTTP ' + d.status + ')' : ''); return; }
-    res = d.data || [];
+    // Önce tam eşleşme ("kao"), sonra normal arama; tam eşleşenler en üstte çıkar
+    const get = k => fetch('/api/search?q=' + encodeURIComponent(k)).then(r => r.json());
+    const [a, b] = await Promise.all([get('"' + q.replace(/"/g, '') + '"'), get(q)]);
+    const bad = [a, b].find(d => d.error);
+    if (bad && !(a.data || []).length && !(b.data || []).length) { res = []; $('#out').textContent = 'Sözlük hatası: ' + bad.error + (bad.status ? ' (HTTP ' + bad.status + ')' : ''); return; }
+    const seen = new Set();
+    res = [...(a.data || []), ...(b.data || [])].filter(w => !seen.has(w.slug) && seen.add(w.slug));
   }
   catch { res = []; $('#out').textContent = 'Sözlüğe ulaşılamadı. Sunucu çalışıyor mu ve internet var mı?'; return; }
   showRes();
