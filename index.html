@@ -78,7 +78,11 @@ const vSearch = () => `
 async function search() {
   q = $('#q').value.trim(); if (!q) return;
   $('#out').textContent = 'Aranıyor…';
-  try { res = (await (await fetch('/api/search?q=' + encodeURIComponent(q))).json()).data || []; }
+  try {
+    const d = await (await fetch('/api/search?q=' + encodeURIComponent(q))).json();
+    if (d.error) { res = []; $('#out').textContent = 'Sözlük hatası: ' + d.error + (d.status ? ' (HTTP ' + d.status + ')' : ''); return; }
+    res = d.data || [];
+  }
   catch { res = []; $('#out').textContent = 'Sözlüğe ulaşılamadı. Sunucu çalışıyor mu ve internet var mı?'; return; }
   showRes();
 }

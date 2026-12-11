@@ -13,11 +13,18 @@ http.createServer(async (req, res) => {
           'Referer': 'https://jisho.org/'
         }
       });
+      const t = await r.text();
+      let ok = true; try { JSON.parse(t); } catch { ok = false; }
+      if (!ok) {
+        res.writeHead(502, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Jisho JSON dışında bir yanıt verdi', status: r.status, body: t.slice(0, 150) }));
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(await r.text());
+      res.end(t);
     } catch (e) {
       res.writeHead(502, { 'Content-Type': 'application/json' });
-      res.end('{"data":[]}');
+      res.end(JSON.stringify({ error: "Sunucu Jisho'ya bağlanamadı: " + ((e.cause && (e.cause.code || e.cause.message)) || e.message) }));
     }
     return;
   }
