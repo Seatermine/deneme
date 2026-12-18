@@ -11,7 +11,7 @@
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 main{max-width:560px;margin:0 auto;padding:16px 16px 120px}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.18);z-index:10}
-nav button{width:52px;height:44px;border:0;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px}
+nav button{width:46px;height:44px;border:0;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:var(--ac);color:var(--on)}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
@@ -34,6 +34,7 @@ small,.muted{color:var(--mu)}
 #pop .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 #pop .card{background:var(--card);border-radius:20px;width:100%;max-width:480px;max-height:80vh;overflow:auto;scrollbar-width:none;padding:18px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
 #pop .card::-webkit-scrollbar{display:none}
+.kc{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:1.4rem;padding:6px 10px}
 .rs{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .rs b{font-size:1.4rem;color:var(--ac)}
 .sg{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer}
@@ -49,6 +50,8 @@ small,.muted{color:var(--mu)}
   <button data-t="decks" onclick="nav('decks')" aria-label="Desteler"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
   <button data-t="study" onclick="nav('study')" aria-label="Çalış"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg></button>
   <button data-t="notes" onclick="nav('notes')" aria-label="Notlar"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
+  <button data-t="gram" onclick="nav('gram')" aria-label="Gramer"><svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-size="17" fill="currentColor" stroke="none">文</text></svg></button>
+  <button data-t="kanji" onclick="nav('kanji')" aria-label="Kanji"><svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-size="17" fill="currentColor" stroke="none">字</text></svg></button>
 </nav>
 <script>
 const $ = s => document.querySelector(s);
@@ -62,10 +65,10 @@ const decks = () => Object.keys(S.decks);
 const cards = () => S.decks[S.cur];
 let tab = 'search', res = [], q = '', card = null, flip = false, nid = null, nf = 'Hepsi';
 
-function nav(t) { tab = t; flip = false; nid = null; draw(); }
+function nav(t) { tab = t; flip = false; nid = null; gi = null; draw(); }
 function draw() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  $('#v').innerHTML = ({ search: vSearch, decks: vDecks, study: vStudy, notes: vNotes })[tab]();
+  $('#v').innerHTML = ({ search: vSearch, decks: vDecks, study: vStudy, notes: vNotes, gram: vGram, kanji: vKanji })[tab]();
   if (tab === 'search') showRes();
 }
 const deckSel = () => `<select onchange="S.cur=this.value;save();draw()">${decks().map(d => `<option ${d === S.cur ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>`;
@@ -200,9 +203,9 @@ function vStudy() {
   if (!card) return head + '<p class="c">Şu an tekrar edilecek kart yok.</p>';
   const c = card;
   const face = flip
-    ? `<div>${c.m.map(esc).join('<br>')}</div><small>${esc(c.p)}</small>
+    ? c.kj ? kBack(c) : `<div>${c.m.map(esc).join('<br>')}</div><small>${esc(c.p)}</small>
        ${c.ex ? `<div class="pre">${esc(c.ex)}</div>` : ''}${c.nt ? `<small class="pre">${esc(c.nt)}</small>` : ''}`
-    : `<div class="k">${esc(c.k)}</div><div class="r">${esc(c.r)}</div>`;
+    : `<div class="k">${esc(c.k)}</div>` + (c.kj ? '' : `<div class="r">${esc(c.r)}</div>`);
   return head + `<div class="c big" onclick="flip=!flip;draw()">${face}</div>` + (flip
     ? `<div class="row">${['Tekrar', 'Zor', 'İyi', 'Kolay'].map((t, g) => `<button onclick="grade(${g})">${t}</button>`).join('')}</div>`
     : '<p class="muted" style="text-align:center">Çevirmek için karta dokun</p>');
@@ -213,6 +216,91 @@ function grade(g) {
   c.due = Date.now() + (g === 0 ? 6e5 : c.iv * 864e5);
   flip = false; save(); draw();
 }
+/* Gramer */
+let gi = null;
+const GRAMMAR = [
+{lv:1,t:'N は N です (temel cümle)',r:'Kalıp: A は B です. Olumsuz: ではありません / じゃありません. Geçmiş: でした. Geçmiş olumsuz: ではありませんでした.',u:'は cümlenin konusunu belirtir (okunuşu “wa”). です cümleyi nazik yapar, Türkçedeki “-im / -dir” gibi.',ex:[['わたしは学生です。','Ben öğrenciyim.'],['たなかさんは先生じゃありません。','Tanaka öğretmen değil.'],['きのうは雨でした。','Dün yağmurluydu.']]},
+{lv:1,t:'Temel edatlar: を・に・で・へ・と',r:'を: eylemin nesnesi. に: varış yeri, zaman, bulunma yeri. で: eylemin yapıldığı yer, araç. へ: yön. と: ile (birlikte), ve (isimler arasında).',u:'Edat her zaman kelimenin arkasına gelir. 行く・来る・帰る ile に ve へ çoğu zaman birbirinin yerine kullanılır.',ex:[['パンを食べます。','Ekmek yiyorum.'],['学校に行きます。','Okula gidiyorum.'],['図書館で勉強します。','Kütüphanede ders çalışıyorum.'],['ともだちと映画を見ました。','Arkadaşımla film izledim.']]},
+{lv:1,t:'Fiil: ます biçimi',r:'Şimdiki/gelecek: ～ます. Olumsuz: ～ません. Geçmiş: ～ました. Geçmiş olumsuz: ～ませんでした. Fiil grupları: る-fiilleri (食べる→食べます), う-fiilleri (飲む→飲みます), düzensiz (する→します, 来る→きます).',u:'Nazik konuşma biçimi. Zaman, bağlamdan ve zaman sözcüklerinden anlaşılır.',ex:[['まいあさ コーヒーを飲みます。','Her sabah kahve içerim.'],['きのうは何も食べませんでした。','Dün hiçbir şey yemedim.']]},
+{lv:1,t:'い-sıfatı ve な-sıfatı',r:'い-sıfatı: 高い → 高くない, 高かった, 高くなかった. な-sıfatı: 静か → 静かではない, 静かだった, 静かではなかった. İsimden önce な gelir: 静かな町. Özel: いい → よくない, よかった.',u:'い ile biten çoğu sıfat い-sıfatıdır. きれい ve 有名 gibi い ile bitip な-sıfatı olan istisnalar vardır.',ex:[['このラーメンはおいしくないです。','Bu ramen lezzetli değil.'],['静かな町に住んでいます。','Sessiz bir kasabada yaşıyorum.'],['きのうはさむかったです。','Dün hava soğuktu.']]},
+{lv:1,t:'て biçimi',r:'る-fiili: る→て (食べて). う-fiili: う・つ・る→って (買って), む・ぶ・ぬ→んで (飲んで), く→いて (書いて; 行く→行って), ぐ→いで, す→して. する→して, 来る→きて.',u:'～てください (rica), ～ています (süren eylem ya da durum), eylemleri art arda bağlama ve birçok kalıbın temeli.',ex:[['ここに名前を書いてください。','Lütfen buraya adınızı yazın.'],['いま ごはんを食べています。','Şu an yemek yiyorum.'],['朝おきて、シャワーをあびます。','Sabah kalkıp duş alırım.']]},
+{lv:1,t:'～たいです (istemek)',r:'ます kökü + たいです: 食べたいです. Olumsuz: 食べたくないです. Geçmiş: 食べたかったです. Nesne を ya da が alabilir.',u:'Konuşanın kendi isteği ve soruda karşıdakinin isteği için. Başkasının isteğini anlatırken ～たがっています kullanılır.',ex:[['日本に行きたいです。','Japonya’ya gitmek istiyorum.'],['今日は何も食べたくないです。','Bugün hiçbir şey yemek istemiyorum.']]},
+{lv:1,t:'～ませんか / ～ましょう (öneri)',r:'ます kökü + ませんか: “yapmaz mıyız?” (nazik davet). ～ましょう: “yapalım”.',u:'ませんか davet etmek için, ましょう öneriyi kabul etmek ya da öneri yapmak için.',ex:[['いっしょに食べませんか。','Birlikte yemeyelim mi?'],['じゃ、七時に会いましょう。','O halde yedide buluşalım.']]},
+{lv:2,t:'～てもいいです / ～てはいけません',r:'て biçimi + もいいです: izin. て biçimi + はいけません: yasak. Soru: ～てもいいですか (yapabilir miyim?).',u:'İzin isterken ve kural belirtirken. Yasak için ～ないでください de kullanılır.',ex:[['ここで写真をとってもいいですか。','Burada fotoğraf çekebilir miyim?'],['教室で食べてはいけません。','Sınıfta yemek yenmez.']]},
+{lv:2,t:'～たことがある (deneyim)',r:'Fiilin た biçimi + ことがあります: “yaptığım oldu”. Olumsuz: ～たことがありません.',u:'Hayatta en az bir kez yaşanmış deneyimler için. Belirli bir günde yaptığın şey için kullanılmaz.',ex:[['日本のおんせんに入ったことがあります。','Japon kaplıcasına girdiğim oldu.'],['すしを食べたことがありません。','Hiç suşi yemedim.']]},
+{lv:2,t:'～から (neden)',r:'Cümle + から: “-diği için”. Düz ya da nazik biçimle kullanılır: あついから、まどをあけます.',u:'Neden önce, sonuç sonra gelir. Cevap verirken ～からです: “çünkü...”.',ex:[['あついから、まどをあけます。','Sıcak olduğu için pencereyi açıyorum.'],['どうして遅れましたか。— 寝坊したからです。','Neden geç kaldınız? — Uyuyakaldığım için.']]},
+{lv:2,t:'～たら (eğer / -dığında)',r:'Fiilin ve sıfatın た biçimi + ら. Olumsuz: ～なかったら. İsim ve な-sıfatı: 雨だったら, ひまだったら.',u:'Koşul (“eğer...”) ve olduktan sonra olacaklar (“...ince”). İkinci yarıda istek, öneri ve rica kullanılabilir.',ex:[['明日雨が降ったら、行きません。','Yarın yağmur yağarsa gitmem.'],['うちに帰ったら、電話します。','Eve varınca arayacağım.']]},
+{lv:2,t:'Potansiyel biçim (-ebilmek)',r:'る-fiili: 食べる→食べられる. う-fiili: son ses え sırasına geçer: 読む→読める, 書く→書ける. する→できる, 来る→こられる. Nesne çoğu zaman が alır.',u:'Yetenek ve olanak. Alternatif: sözlük biçimi + ことができる.',ex:[['漢字が読めます。','Kanji okuyabiliyorum.'],['日本語で話すことができます。','Japonca konuşabiliyorum.']]},
+{lv:2,t:'～と思います / ～と言いました (aktarma)',r:'Düz biçim + と思います: “-diğini düşünüyorum”. Düz biçim + と言いました: “-diğini söyledi”.',u:'Alıntı cümlesinin içinde nazik biçim değil, düz (sözlük) biçim kullanılır.',ex:[['たなかさんは来ると思います。','Tanaka’nın geleceğini düşünüyorum.'],['先生はあした休みだと言いました。','Öğretmen yarın tatil olduğunu söyledi.']]},
+{lv:2,t:'あげる・くれる・もらう (verme–alma)',r:'あげる: ben/yakınım başkasına verir. くれる: başkası bana/yakınıma verir. もらう: ben alırım (veren に ya da から). Yardım için て biçimi + あげる/くれる/もらう.',u:'Önemli olan yön: kim verdi, kim aldı. Yanlış fiil seçmek anlamı tersine çevirir.',ex:[['ともだちに本をあげました。','Arkadaşıma kitap verdim.'],['先生がじしょをくれました。','Öğretmen bana sözlük verdi.'],['ははにプレゼントをもらいました。','Annemden hediye aldım.']]},
+{lv:2,t:'～んです (açıklama)',r:'Düz biçim + んです (isim ve な-sıfatı: ～なんです). Soru: ～んですか. Olumsuz: ～ないんです.',u:'Sebep sormak, açıklama yapmak ya da durumun arka planını vermek için. “Şöyle ki...” tonu taşır.',ex:[['どうしたんですか。','Ne oldu?'],['あたまがいたいんです。','Başım ağrıyor da...']]},
+{lv:2,t:'～ながら (-erek / aynı anda)',r:'ます kökü + ながら: 食べながら, 聞きながら. Asıl eylem cümlenin sonundaki fiildir, ながら ile bağlanan eylem yanında yapılan eylemdir.',u:'Aynı özne iki eylemi aynı anda yapar. Cümlenin sonundaki fiil zamanı belirler.',ex:[['音楽を聞きながら勉強します。','Müzik dinleyerek ders çalışıyorum.'],['歩きながら電話しないでください。','Yürürken telefonla konuşmayın.']]},
+{lv:2,t:'～ないで (yapmadan / lütfen yapmayın)',r:'Fiilin ない biçimi + で. ～ないでください: “lütfen yapmayın”. ～ないで + fiil: “-meden, -meyerek”.',u:'Nazik uyarı ve rica için ～ないでください; bir eylemi yapmadan başka bir eylemi yapmak için ～ないで.',ex:[['ここで写真をとらないでください。','Lütfen burada fotoğraf çekmeyin.'],['朝ごはんを食べないで学校に行きました。','Kahvaltı etmeden okula gittim.']]}
+/*GRAMMAR_END*/
+];
+function vGram() {
+  const g = GRAMMAR[gi];
+  if (g) return `<button onclick="gi=null;draw()">← Liste</button>
+    <h2 style="margin:12px 0 8px">${esc(g.t)}</h2>
+    <div class="c"><small>Kalıp ve oluşum</small><br>${esc(g.r)}</div>
+    <div class="c"><small>Kullanım</small><br>${esc(g.u)}</div>
+    <small>Örnek cümleler</small>
+    ${g.ex.map(e => `<div class="c"><div class="k" style="font-size:1.3rem">${esc(e[0])}</div><span class="muted">${esc(e[1])}</span></div>`).join('')}`;
+  return [1, 2].map(l => `<p><b>Genki ${l === 1 ? 'I' : 'II'} düzeyi</b></p>` + GRAMMAR.map((x, i) => x.lv === l ? `<div class="c rs" onclick="gi=${i};draw();scrollTo(0,0)"><span>${esc(x.t)}</span><b>›</b></div>` : '').join('')).join('');
+}
+
+/* Kanji */
+let kid = 0;
+const kDecks = () => decks().filter(d => S.decks[d].some(c => c.kj));
+function parseKanji(t) {
+  const out = {}; let deck = null, c = null;
+  for (const raw of t.split(/\r?\n/)) {
+    const l = raw.trim(); let m;
+    if ((m = l.match(/^第(\d+)課/))) { deck = 'Kanji · Ders ' + m[1]; out[deck] = []; c = null; }
+    else if (deck && (m = l.match(/^\d+\.\s*(\S+)\s*\((.*)\)\s*$/))) {
+      c = { id: Date.now() + (kid++), k: m[1], m: [m[2]], r: '', p: '', ex: '', nt: '', due: 0, iv: 0, kj: 1 };
+      out[deck].push(c);
+    } else if (c && /^[▶▷]/.test(l)) {
+      const on = [], kun = [];
+      l.split('|').forEach(x => { x = x.trim(); const v = x.slice(1).trim(); if (x[0] === '▶') on.push(v); else if (x[0] === '▷') kun.push(v); });
+      c.nt = [on.length ? '音読み: ' + on.join(', ') : '', kun.length ? '訓読み: ' + kun.join(', ') : ''].filter(Boolean).join('\n');
+      c.r = [...on, ...kun].join(', ');
+    } else if (c && l.startsWith('- ')) c.ex += (c.ex ? '\n' : '') + l.slice(2);
+  }
+  return out;
+}
+function importKanji(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const d = parseKanji(r.result); let n = 0;
+    for (const name in d) {
+      if (!d[name].length) continue;
+      const dk = S.decks[name] = S.decks[name] || [];
+      d[name].forEach(c => { if (!dk.some(x => x.k === c.k)) { dk.push(c); n++; } });
+    }
+    save(); draw();
+    alert(n ? n + ' kanji eklendi.' : 'Yeni kanji bulunamadı. Dosya biçimi doğru mu?');
+  };
+  r.readAsText(f); inp.value = '';
+}
+const kBack = c => `<div style="font-weight:700">${c.m.map(esc).join(', ')}</div><p class="pre">${esc(c.nt)}</p><div class="pre" style="text-align:left">${esc(c.ex)}</div>`;
+function vKanji() {
+  const ks = kDecks();
+  return `<div class="c"><b>Kanji listesi</b><br><small>Genki kanji listesi dosyanı (.txt) yükle. Her ders ayrı bir deste olur. Aynı dosyayı tekrar yüklersen mevcut kanjiler tekrar eklenmez.</small>
+    <div class="row" style="margin-top:8px"><button onclick="document.getElementById('kimp').click()">Dosya yükle (.txt)</button></div>
+    <input id="kimp" type="file" accept=".txt,text/plain" hidden onchange="importKanji(this)"></div>`
+  + ks.map((d, j) => `<div class="c"><div class="row"><b>${esc(d)}</b><small class="s">${S.decks[d].length} kanji</small></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${S.decks[d].map((c, i) => `<button class="kc" onclick="showK(${j},${i})">${esc(c.k)}</button>`).join('')}</div>
+    <button class="p" onclick="S.cur=kDecks()[${j}];save();nav('study')">Çalış</button></div>`).join('');
+}
+function showK(j, i) {
+  const c = S.decks[kDecks()[j]][i];
+  let el = $('#pop'); if (!el) { el = document.createElement('div'); el.id = 'pop'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="ov" onclick="closeK()"><div class="card" onclick="event.stopPropagation()"><div class="k" style="font-size:3rem;text-align:center">${esc(c.k)}</div>${kBack(c)}</div></div>`;
+}
+function closeK() { const el = $('#pop'); if (el) el.remove(); }
+
 /* Notlar */
 const CATS = ['Not', 'Cümle', 'Günlük'];
 function vNotes() {
