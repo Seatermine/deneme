@@ -41,6 +41,12 @@ http.createServer(async (req, res) => {
     }
     return;
   }
+  const files = { '/manifest.json': 'application/manifest+json', '/sw.js': 'text/javascript', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png' };
+  if (files[u.pathname]) {
+    res.writeHead(200, { 'Content-Type': files[u.pathname], 'Cache-Control': 'no-cache' });
+    res.end(fs.readFileSync(path.join(__dirname, u.pathname.slice(1))));
+    return;
+  }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
 }).listen(process.env.PORT || 3000, () => console.log('Hazır: http://localhost:' + (process.env.PORT || 3000)));

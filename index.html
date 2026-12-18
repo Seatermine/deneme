@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nihongo Kartları</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2b4a7a">
 <style>
 :root{--bg:#eef1f4;--fg:#18202b;--card:#fff;--ac:#2b4a7a;--on:#fff;--mu:#66717f;--bd:#d5dce4}
 @media(prefers-color-scheme:dark){:root{--bg:#11151b;--fg:#e8edf3;--card:#1a2029;--ac:#8fb0e0;--on:#11151b;--mu:#97a3b2;--bd:#2c3542}}
@@ -350,6 +352,7 @@ function importData(inp) {
   inp.value = '';
 }
 
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
 draw();
 </script>
